@@ -635,7 +635,7 @@ class CRM_ResourceManagement_Form_CreateResourceEvent extends CRM_Core_Form {
       $sql .= " ORDER BY e.`start_date` ASC
                     LIMIT 1;";
 
-      $max_time = CRM_CORE_DAO::singleValueQuery($sql) ?? date('Y-m-d\TH:i:s', $this->_end_time);
+      $max_time = CRM_CORE_DAO::singleValueQuery($sql) ?? date('Y-m-d\TH:i:s', $this->_end_time + 365 * 24 * 60 * 60); // Max 1 year duration
       if (!$this->_max_end || ($max_time != null && $this->_max_end < $max_time)) {
         $this->_max_end = $max_time;
       }
