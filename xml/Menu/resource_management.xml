@@ -25,7 +25,7 @@
         <title>AJAX</title>
         <access_callback>1</access_callback>
         <is_public>true</is_public>
-        <is_ajax>true</is_ajax>
+        <is_ajax>false</is_ajax>
     </item>
     <item>
         <path>civicrm/ajax/event-pricefields</path>

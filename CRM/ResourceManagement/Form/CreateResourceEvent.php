@@ -172,12 +172,12 @@ class CRM_ResourceManagement_Form_CreateResourceEvent extends CRM_Core_Form {
     $resource_options = [];
     $priceSets = [];
     $warnings = [];
-    
+
     foreach ($this->_resources as $id => $res) {
       $minStart = strtotime($res['min_start']);
       $maxEnd = strtotime($res['max_end']);
-      if ($this->_start_time >= $minStart && 
-        $this->_start_time < $maxEnd && 
+      if ($this->_start_time >= $minStart &&
+        $this->_start_time < $maxEnd &&
         $this->_end_time <= $maxEnd &&
         $this->_end_time > $minStart) {
         $resource_options[$id] = $res['name'];
@@ -186,12 +186,12 @@ class CRM_ResourceManagement_Form_CreateResourceEvent extends CRM_Core_Form {
       }
     }
     if (!empty($warnings)) {
-        $warnList = implode(', ', $warnings);
-        CRM_Core_Session::setStatus(
-          ts("{$warnList} er allerede reserveret i det valgte interval"),
-          ts('Warning'),
-          'alert'   // 'alert' = yellow warning; also 'info', 'success', 'error'
-        );
+      $warnList = implode(', ', $warnings);
+      CRM_Core_Session::setStatus(
+        ts("{$warnList} er allerede reserveret i det valgte interval"),
+        ts('Warning'),
+        'alert'   // 'alert' = yellow warning; also 'info', 'success', 'error'
+      );
     }
     $this->add('hidden', 'resource_source', json_encode($this->_resources));
     if ($this->_eventId) {
@@ -635,7 +635,7 @@ class CRM_ResourceManagement_Form_CreateResourceEvent extends CRM_Core_Form {
       $sql .= " ORDER BY e.`start_date` ASC
                     LIMIT 1;";
 
-      $max_time = CRM_CORE_DAO::singleValueQuery($sql);
+      $max_time = CRM_CORE_DAO::singleValueQuery($sql) ?? date('Y-m-d\TH:i:s', $this->_end_time);
       if (!$this->_max_end || ($max_time != null && $this->_max_end < $max_time)) {
         $this->_max_end = $max_time;
       }
