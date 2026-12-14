@@ -166,7 +166,11 @@ class CRM_ResourceManagement_Form_CreateResourceEvent extends CRM_Core_Form {
       $resId = $this->_event['pr.contact_id'];
       $this->_resources = [$resId => $resources[$resId]];
     } else {
-      $this->_resources = $this->getResources($this->_calendar_id);
+      if ($this->_filter) {
+        $this->_resources = [$this->_filter => $this->getResources($this->_calendar_id)[$this->_filter]];
+      } else {
+        $this->_resources = $this->getResources($this->_calendar_id);
+      }
     }
 
     $resource_options = [];
@@ -622,7 +626,10 @@ class CRM_ResourceManagement_Form_CreateResourceEvent extends CRM_Core_Form {
     $query = "SELECT p.id resource_calendar_id, p.`contact_id`,c.display_name name
                 FROM `civicrm_resource_calendar_participant` p
                 LEFT JOIN `civicrm_contact` c on c.id=p.`contact_id`
-                WHERE `resource_calendar_id` = {$this->_calendar_id};";
+                WHERE `resource_calendar_id` = {$this->_calendar_id}";
+    if ($this->_eventId) {
+      $query .= " AND p.contact_id = {$this->_event['pr.contact_id']}";
+    }
     $dao = CRM_Core_DAO::executeQuery($query);
     while ($dao->fetch()) {
       $sql = "SELECT e.start_date FROM `civicrm_event` e
@@ -641,11 +648,14 @@ class CRM_ResourceManagement_Form_CreateResourceEvent extends CRM_Core_Form {
       }
       $sql = "SELECT e.end_date FROM `civicrm_event` e
                     LEFT JOIN `civicrm_participant` p ON p.event_id = e.id
-                    WHERE p.contact_id = {$dao->contact_id}
-                    AND e.`end_date` <= '{$max_time}'";
+                    WHERE p.contact_id = {$dao->contact_id}";
+                    
       if ($this->_eventId) {
-        $sql .= " AND e.id != " . $this->_eventId;
+        $sql .= " AND e.`end_date` <= '{$this->_event['start_date']}'";
+      } else {
+        $sql .= " AND e.`end_date` <= '{$max_time}'";
       }
+      
       $sql .= " ORDER BY e.`end_date` DESC
                     LIMIT 1;";
       $min_time = CRM_CORE_DAO::singleValueQuery($sql) ?? date('Y-m-d H:i:s', time());

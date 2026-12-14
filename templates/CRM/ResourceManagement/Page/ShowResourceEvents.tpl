@@ -79,6 +79,8 @@
                       locale: 'da',
                       selectable: true,
                       selectOverlap: true,
+                      slotEventOverlap: true,
+                      slotMinHeight: 5,
                       stickyHeaderDates: true,
                       weekNumbers: true,
                       eventSources: [
